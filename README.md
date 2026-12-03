@@ -8,15 +8,33 @@
 
 [![Join the Agent Garrett Discord](https://img.shields.io/badge/Discord-Join%20Agent%20Garrett-5865F2?logo=discord&logoColor=white)](https://agent.garrettstimpson.ca/discord)
 
-Free, open-source Python tool for sending data brokers deletion and opt-out requests.
+> **Free and open source, for anyone to use. By using it you accept the [policy](policy.md):** you send the letters and you are responsible for them. The people who make this tool are not responsible for how anyone uses it.
 
-Draft letters in your name, review them before sending, track replies, and follow up when a broker goes quiet. When there’s a complaint route for your jurisdiction, the tool points you to it.
+I remove people's data from data brokers. It is one of my main part-time jobs, and it has been a wild ride.
 
-Data brokers build profiles about people and sell or share the results. This project helps you ask brokers to find and remove records that match you, and keep track of who answered.
+All I want to do is help people. In the world of AI, that has become next to impossible. From where I sit, data brokers have ramped up production almost 1000x since GPT-4 came out. Every scraper got smarter, every profile got fatter, and every "people search" site got a hundred cousins.
 
-The tool is rude about data brokers. The letters are polite.
+Then it hit me: I do not have a trillion dollars. By my rough estimate that is what it would cost in compute to clean up everyone's data for them, properly and automatically. I cannot do it for everyone.
 
-You send the requests from your own mailbox and are responsible for them. By using the tool, you accept the [project policy](policy.md).
+I am fed up with what everyone is put through. So here is my response:
+
+**`f*ck_data_brokers.py`**
+
+Python. No dependencies. Free. It runs on your computer and helps you send deletion and opt-out requests to data brokers.
+
+## Star this repository
+
+Every star is one more person these companies have to answer. The more stars, the sooner they learn their lesson.
+
+It costs you one click. It costs them a compliance department.
+
+## The platinum option: let Agent Garrett do it
+
+This tool is free and always will be. It is also work. There are the companies, their excuses, their forms, their silence, and then next month they collect you again.
+
+[Agent Garrett](https://agent.garrettstimpson.ca/remove) is the service I built to do all of it for you. Set it and forget it (you can do it for free with this tool if you cannot afford the subscription!).
+
+Agent Garrett does not get bored or get tired. It keeps following up when a broker stalls.
 
 ## Quick start
 
@@ -188,10 +206,6 @@ python fuck_data_brokers.py add "Some Broker" privacy@somebroker.example
 ```
 
 For privacy and account controls at social networks, shops and other platforms, use `python fuck_data_brokers.py apps`. Platform requests are prepared when you target one by name.
-
-## Agent Garrett
-
-If you’d rather have a service handle the follow-ups, [Agent Garrett](https://agent.garrettstimpson.ca/remove) is the paid option. This repository is the free, self-run tool.
 
 ## Contributing
 
