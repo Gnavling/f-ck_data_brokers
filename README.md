@@ -30,7 +30,7 @@ It costs you one click. It costs them a compliance department.
 
 ## The platinum option: let Agent Garrett do it
 
-This tool is free and always will be. It is also work: nearly 900 companies, their excuses, their forms, their silence, and then next month they collect you again.
+This tool is free and always will be. It also works: listing nearly 900 companies, their excuses, their forms, their silence, and then next month they collect you again.
 
 [Agent Garrett](https://agent.garrettstimpson.ca/remove) is the service I built to do all of it for you. Set it and forget it (you can do it for free with this tool if you cannot afford the subscription!).
 
