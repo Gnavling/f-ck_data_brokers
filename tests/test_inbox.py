@@ -60,6 +60,7 @@ class InboxTests(FdbCase):
 
             def select(self, folder, readonly=False):
                 calls.append(('select', folder, readonly))
+                return 'OK', [b'1']
 
             def search(self, charset, *criteria):
                 calls.append(('search',) + criteria)
@@ -74,6 +75,49 @@ class InboxTests(FdbCase):
                 return 'OK', [b'9 (FLAGS (\\Seen))', (b'x', raw), b')'] if raw else [number + b' (BODY[] NIL)']
 
         return Mailbox, calls
+
+    def test_replies_a_mail_rule_filed_in_another_folder_are_read_and_a_missing_folder_is_passed_over(self):
+        request = self.sent_request('california')
+        broker = self.state['brokers'][request['broker']]
+        filed = {b'1': self.raw_mail('Privacy Team <noreply@' + broker['email'].split('@')[1] + '>', 'Re: ' + request['subject'],
+                                     'Your information has been deleted.', '<filed@example.com>')}
+        folders, selected = {'INBOX': {}, 'Brokers': filed, 'Broker Replies': {}}, []
+
+        class Mailbox:
+            def __init__(self, host, ssl_context=None):
+                self.open = None
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *problem):
+                return False
+
+            def login(self, user, password):
+                pass
+
+            def select(self, folder, readonly=False):
+                selected.append((folder, readonly))
+                self.open = folders.get(folder.strip('"'))
+                return ('OK', [b'1']) if self.open is not None else ('NO', [b'Mailbox does not exist'])
+
+            def search(self, charset, *criteria):
+                return 'OK', [b' '.join(sorted(self.open))]
+
+            def fetch(self, number, what):
+                if what.startswith('(INTERNALDATE'):
+                    return imap_heads(self.open, number)
+                return 'OK', [(b'x', self.open[number]), b')']
+
+        with mock.patch.dict(os.environ, {'FDB_IMAP_HOST': 'imap.example.com'}):
+            os.environ.pop('FDB_IMAP_FOLDERS', None)
+            self.assertEqual(inbound.inbox(self.state, 'app-password-for-test', Mailbox), [], 'unset, only INBOX is read')
+            self.assertEqual(selected, [('INBOX', True)])
+            os.environ['FDB_IMAP_FOLDERS'] = 'INBOX, Brokers ,Missing,Broker Replies'
+            self.assertEqual([item['kind'] for item in inbound.inbox(self.state, 'app-password-for-test', Mailbox)], ['done'])
+            self.assertEqual(request['state'], 'done')
+            self.assertEqual(selected[1:], [('INBOX', True), ('Brokers', True), ('Missing', True), ('"Broker Replies"', True)])
+            self.assertEqual(inbound.inbox(self.state, 'app-password-for-test', Mailbox), [], 'a filed reply is read once')
 
     def test_replies_are_read_from_the_persons_own_mailbox_without_changing_it(self):
         request = self.sent_request('california')
@@ -173,6 +217,7 @@ class InboxTests(FdbCase):
 
             def select(self, folder, readonly=False):
                 assert readonly
+                return 'OK', [b'1']
 
             def search(self, charset, *criteria):
                 searched.append(criteria)
