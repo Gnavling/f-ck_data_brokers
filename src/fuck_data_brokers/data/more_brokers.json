@@ -2660,6 +2660,11 @@
    "checked": "2026-12-02",
    "why": "Read 2026-12-02. It publishes the Liechtenstein phone book for Telecom Liechtenstein; nothing read shows it sells or rents the listings."
   },
+  "ca-1624": {
+   "name": "Alphonso Inc.",
+   "checked": "2026-12-08",
+   "why": "Alphonso wrote on 2026-12-03 that its TV-based data collection does not collect names, addresses or email addresses, that the only personal information it collects is an IP address and device identifiers, and that a request goes through the form on its consumer privacy site, which takes the IP address. A letter naming a person cannot be matched to anything it holds."
+  },
   "more-companydata-com-consumer-data-b-v": {
    "name": "CompanyData.com Consumer Data B.V.",
    "checked": "2026-12-07",
