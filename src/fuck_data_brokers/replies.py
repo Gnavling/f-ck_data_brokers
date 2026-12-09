@@ -210,12 +210,20 @@ def read_reply(state, ref, text):
     profile = person.need_profile(state)
     if not str(text).strip():
         raise errors.Oops('That reply is empty. Paste what the broker wrote.')
-    ref = str(ref or '').strip() or find_ref(state, text)
+    given = str(ref or '').strip()
+    ref = given or find_ref(state, text)
     if not ref:
         raise errors.Oops('I cannot tell which request this reply is about. Give the reference: it is in the subject line and looks like req-1a2b3c4d.')
     request = state['requests'].get(ref)
     if not request:
         raise errors.Oops('No request with reference ' + ref + '.')
+    # Issue 113: a reference given by hand, for a reply that names only another broker's requests, is a mix-up of files
+    # that would close the wrong request. One of the same broker's other requests is its own business.
+    company = lambda key: (state['brokers'].get(state['requests'][key]['broker']) or {}).get('name', state['requests'][key]['broker'])
+    named = [key for key in dict.fromkeys(re.findall(r'req-[0-9a-f]{8}', str(text).lower())) if key in state['requests']]
+    if given and named and given not in named and all(state['requests'][key]['broker'] != request['broker'] for key in named):
+        raise errors.Oops('This reply names ' + ', '.join(key + ' (' + company(key) + ')' for key in named) + ', not ' + given + ' (' + company(given) + '). '
+                          'Nothing was recorded. Check that it is the right reply; if it does answer ' + given + ', take the other reference out of it and paste it again.')
     noted = ''
     if request['state'] == 'draft':
         # Issue 96: the letter went from the send page and nobody told the tool, or it went once and was redrafted to a

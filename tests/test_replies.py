@@ -399,6 +399,13 @@ class ReplyTests(FdbCase):
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(cli.main(['reply', str(reply)]), 0, 'a file alone is enough')
         self.assertEqual(storage.load()['requests'][other['ref']]['state'], 'no_record')
+        # Issue 113: a reference given by hand loses to a reply that names only another broker's request: nothing is recorded.
+        self.state = storage.load()
+        mixed = 'Subject: RE: ' + self.state['requests'][request['ref']]['subject'] + '\n\nWe could not verify you, so your request is denied.'
+        with self.assertRaisesRegex(errors.Oops, 'names ' + request['ref'] + r' \(Example Broker 1\), not ' + other['ref']):
+            replies.read_reply(self.state, other['ref'], mixed)
+        self.assertEqual(self.state['requests'][other['ref']]['state'], 'no_record')
+        self.assertEqual(replies.read_reply(self.state, request['ref'], mixed)['kind'], 'refused', 'the reference it names is fine')
 
     def test_a_reply_to_a_letter_sent_by_hand_and_never_recorded_is_read(self):
         """Issue 96: the letter went from the send page's Gmail button and nobody told the tool, so the broker's reply was
