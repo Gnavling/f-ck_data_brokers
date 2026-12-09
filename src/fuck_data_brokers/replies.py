@@ -45,6 +45,13 @@ MEANING = {
 # sentence, and is removed before the rules named for it are checked.
 # "You do not need to fill in the opt-out form" is not a demand to use the form (checked for every rule).
 NOT_NEEDED = r'\b(?:(?:do|does|did) not|don\'?t|doesn\'?t|no) need to\b[^.!?;]*'
+# "We have not asked for any additional information" and "we do not require government identification" deny a demand;
+# read as the demand, they got an answer about an ID or details nobody asked for. Set aside to the next comma or "but",
+# so "we do not require ID, but please send your date of birth" is still a demand for details.
+NOT_ASKED = (r'\b(?:(?:do|does|did|have|has|had) not|don[\'’]?t|doesn[\'’]?t|didn[\'’]?t|haven[\'’]?t|hasn[\'’]?t|never)'
+             r' (?:ask(?:ed)?|request(?:ed)?|require[ds]?|need(?:ed)?|demand(?:ed)?)\b(?:(?!\bbut\b)[^.!?;,])*'
+             # "Your message states that we required an identity document" quotes our letter back to deny it
+             r'|\b(?:states?|claims?|says|said|suggests?) that (?:we|[\w.\'’ -]{1,40}) (?:required|asked|demanded|requested)\b[^.!?;,]*')
 # "We will write once all actions have been completed" is not done; "after review, it has been deleted" still is.
 NOT_YET = r'\b(?:once|when|after|until|as soon as|if)\b[^,.!?;]*'
 # "We will be in touch if we need any additional information" is not a request for more details,
@@ -149,7 +156,7 @@ def share(state):  # what you taught it, with nothing about you in it; post it a
 
 
 def classify(text, learned=()):
-    flat = re.sub(NOT_NEEDED, ' ', ' '.join(str(text).lower().split()))
+    flat = re.sub(NOT_ASKED, ' ', re.sub(NOT_NEEDED, ' ', ' '.join(str(text).lower().split())))
     said = {}
 
     def words_for(kind):  # the reply as a rule for this meaning reads it, or None where something in it rules the meaning out

@@ -185,6 +185,28 @@ class ReplyTests(FdbCase):
         }.items():
             self.assertEqual(replies.classify(text), kind, text)
 
+    def test_saying_we_did_not_ask_is_not_asking(self):
+        # Brokers' own wording, trimmed, names taken out. Each was read as the demand it denies, and got a letter about
+        # an ID or details nobody had asked for, then a final notice.
+        for text, kind in {
+            'Hello, We have not asked for any additional information. We processed and completed your request. We found no record matching the details you provided.': 'no_record',
+            'The portal does not require government-issued identification. Please submit your request through our privacy portal.': 'use_form',
+            "We didn't ask for your passport. Your data has been deleted.": 'done',
+        }.items():
+            self.assertEqual(replies.classify(text), kind, text)
+        # A broker that quotes the letter back to deny it: whatever it is, it is not a demand for ID.
+        quoted = ('Your message also states that we required a government identity document. We do not require government '
+                  'identification to submit a privacy request. Alternatively, the request may be submitted through our Data Rights Portal.')
+        self.assertNotEqual(replies.classify(quoted), 'wants_id')
+        # A demand is still a demand, after a denial or without one.
+        for text, kind in {
+            'We do not require a passport, but please provide your date of birth and address so we can locate you.': 'wants_details',
+            'We do not require a notarized form. To proceed, please send a copy of your government-issued photo ID.': 'wants_id',
+            'We need additional information to locate your record.': 'wants_details',
+            'We require a copy of your passport.': 'wants_id',
+        }.items():
+            self.assertEqual(replies.classify(text), kind, text)
+
     def test_a_list_of_team_addresses_sends_the_letter_to_the_privacy_one(self):
         team = ('Thanks for reaching out! This inbox ( hello@{d} ) is not monitored. Please contact the right team below so we can help: '
                 'sales@{d} - Plans and pricing. billing@{d} - Invoices. support@{d} - Technical issues. {inbox}@{d} - Privacy questions, '
