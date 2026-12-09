@@ -4,8 +4,9 @@ import contextlib
 import io
 import textwrap
 from pathlib import Path
+from unittest import mock
 
-from fuck_data_brokers import cli, clock, errors, laws, records, replies, storage, templates, tracker
+from fuck_data_brokers import cli, clock, errors, inbound, laws, records, replies, roster, storage, templates, tracker
 
 from .support import FdbCase
 
@@ -376,6 +377,10 @@ class ReplyTests(FdbCase):
         # A bounce is not silence to be chased: the request stops at "their address is dead", or moves to their form.
         bounce = 'Delivery Status Notification (Failure). Address not found. Your message was not delivered. Subject: ' + request['subject']
         self.assertEqual(replies.classify(bounce), 'bounced')
+        # Issue 115: a mail server's bounce for a domain that no longer exists, in the words Postfix and Gmail use.
+        for words in ('Undelivered Mail Returned to Sender', 'Host or domain name not found. Name service error for name=gone.example type=A: Host not found',
+                      'Delivery to the following recipient failed permanently: privacy@gone.example'):
+            self.assertEqual(replies.classify(words), 'bounced', words)
         self.assertEqual(replies.read_reply(self.state, '', bounce)['kind'], 'bounced')
         self.assertIn(request['state'], ('bounced', 'form'))
         self.assertEqual(tracker.chase(self.state)['reminders'], [])
@@ -404,6 +409,41 @@ class ReplyTests(FdbCase):
             self.assertEqual((found['kind'], broker['email'], request['state']), ('moved', address, 'sent'), fake)
         found = replies.read_reply(self.state, request['ref'], 'This mailbox is no longer monitored. Please send your request to DPO@' + domain.upper() + ' instead.')
         self.assertEqual((broker['email'], request['state']), ('dpo@' + domain, 'draft'), 'their own domain is still believed')
+
+    def test_a_reply_that_lost_its_reference_offers_the_requests_it_may_answer(self):
+        # Issue 115: brokers rewrite subject lines, and the reference goes with them. What stays is the broker.
+        request = self.sent_request()
+        other = tracker.prepare(self.state, 1)[0]
+        tracker.mark_sent(self.state, [other['ref']])
+        broker = self.state['brokers'][request['broker']]
+        signed = 'From: Privacy Team <privacy@' + broker['email'].split('@')[1] + '>\nSubject: Your privacy request\n\nYour information has been deleted.'
+        self.assertEqual(replies.maybe_refs(self.state, signed), [request['ref']])
+        with self.assertRaises(errors.Oops) as caught:
+            replies.read_reply(self.state, '', signed)
+        self.assertIn('which request', str(caught.exception))
+        self.assertIn('may answer: ' + request['ref'] + '  ' + broker['name'] + '  sent ', str(caught.exception))
+        self.assertEqual(request['state'], 'sent', 'nothing is recorded until the person says which')
+        # Its name in the letter it quotes counts, as whole words without the legal form; a longer name does not.
+        self.assertEqual(replies.maybe_refs(self.state, 'Dear ' + broker['name'].upper() + ' LLC,\n> I am writing about'), [request['ref']])
+        self.assertNotIn(request['ref'], replies.maybe_refs(self.state, 'Dear ' + broker['name'] + '9,'))
+        # Its own mail domain comes before a name that a footer happens to carry.
+        footer = signed + '\n\nFollow us: ' + self.state['brokers'][other['broker']]['name']
+        self.assertEqual(replies.maybe_refs(self.state, footer), [request['ref'], other['ref']])
+        # Between two names, a request still open comes before one already closed.
+        both = 'Re: ' + broker['name'] + ' and ' + self.state['brokers'][other['broker']]['name']
+        self.assertEqual(replies.read_reply(self.state, request['ref'], 'Your information has been deleted.')['kind'], 'done')
+        self.assertEqual(replies.maybe_refs(self.state, both), [other['ref'], request['ref']])
+        # A mail provider's domain says nothing about which company wrote, and a reply naming none offers nothing.
+        roster.add_broker(self.state, 'Lister Of People', 'lister@freemail.example')
+        lister = tracker.prepare(self.state, 1, 'Lister Of People')[0]
+        tracker.mark_sent(self.state, [lister['ref']])
+        self.assertEqual(replies.maybe_refs(self.state, 'From: someone@freemail.example'), [lister['ref']], 'its own domain, until many share it')
+        with mock.patch.object(inbound, 'SHARED_MAIL', inbound.SHARED_MAIL | {'freemail.example'}):
+            self.assertEqual(replies.maybe_refs(self.state, 'From: someone@freemail.example\n\nWe have deleted your data.'), [])
+        self.assertEqual(replies.maybe_refs(self.state, 'We have deleted your data.'), [])
+        with self.assertRaises(errors.Oops) as caught:
+            replies.read_reply(self.state, '', 'We have deleted your data.')
+        self.assertIn('Looking the company up by name', str(caught.exception))
 
     def test_a_reply_finds_its_own_request_and_an_empty_paste_is_refused(self):
         request = self.sent_request()
