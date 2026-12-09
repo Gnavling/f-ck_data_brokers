@@ -49,9 +49,11 @@ NOT_NEEDED = r'\b(?:(?:do|does|did) not|don\'?t|doesn\'?t|no) need to\b[^.!?;]*'
 # read as the demand, they got an answer about an ID or details nobody asked for. Set aside to the next comma or "but",
 # so "we do not require ID, but please send your date of birth" is still a demand for details.
 NOT_ASKED = (r'\b(?:(?:do|does|did|have|has|had) not|don[\'’]?t|doesn[\'’]?t|didn[\'’]?t|haven[\'’]?t|hasn[\'’]?t|never)'
-             r' (?:ask(?:ed)?|request(?:ed)?|require[ds]?|need(?:ed)?|demand(?:ed)?)\b(?:(?!\bbut\b)[^.!?;,])*'
+             r' (?:ask(?:ed)?|request(?:ed)?|require[ds]?|need(?:ed)?|demand(?:ed)?)\b(?:(?!\bbut\b| - |[–—])[^.!?;,:])*'
              # "Your message states that we required an identity document" quotes our letter back to deny it
-             r'|\b(?:states?|claims?|says|said|suggests?) that (?:we|[\w.\'’ -]{1,40}) (?:required|asked|demanded|requested)\b[^.!?;,]*')
+             r'|\b(?:states?|claims?|says|said|suggests?) that (?:we|[\w.\'’ -]{1,40}) (?:required|asked|demanded|requested)\b(?:(?! - |[–—])[^.!?;,:])*')
+# A colon or a dash ends the denial as a comma does: "we do not require a notarized letter - please send a copy of your ID"
+# still asks for the ID.
 # "We will write once all actions have been completed" is not done; "after review, it has been deleted" still is.
 NOT_YET = r'\b(?:once|when|after|until|as soon as|if)\b[^,.!?;]*'
 # "We will be in touch if we need any additional information" is not a request for more details,

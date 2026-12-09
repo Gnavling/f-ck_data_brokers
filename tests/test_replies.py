@@ -202,6 +202,9 @@ class ReplyTests(FdbCase):
         for text, kind in {
             'We do not require a passport, but please provide your date of birth and address so we can locate you.': 'wants_details',
             'We do not require a notarized form. To proceed, please send a copy of your government-issued photo ID.': 'wants_id',
+            'We do not require a notarized letter - please send a copy of your government-issued photo ID.': 'wants_id',
+            'We do not require a notarized letter—please send a copy of your government-issued photo ID.': 'wants_id',
+            'We do not ask for much: please send a copy of your government-issued ID.': 'wants_id',
             'We need additional information to locate your record.': 'wants_details',
             'We require a copy of your passport.': 'wants_id',
         }.items():
