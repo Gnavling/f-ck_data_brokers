@@ -1,5 +1,6 @@
 """Reading replies straight from your own mailbox, read-only, with the same app password as sending."""
 
+import base64
 import email
 import email.policy
 import hashlib
@@ -147,17 +148,38 @@ def read_message(state, profile, sent, mine, seen, ref, how, raw):
     return {'ref': ref, 'broker': broker['name'], 'kind': 'stranger', 'answer': None, 'meaning': 'A reply came from ' + (sender or 'an unknown address') + ', which is not the broker\'s own address, so I changed nothing. Read it yourself; if it is theirs, paste it with "reply".'}
 
 
+MISSING_FOLDERS = 'Not read, because your mailbox has no folder by this name (check FDB_IMAP_FOLDERS): '
+
+
 def mail_folders():
     """The folders to read, from FDB_IMAP_FOLDERS (comma separated), INBOX when it is not set. A mail rule can file
     the brokers' replies into a folder of their own, where a look at INBOX alone never finds them."""
     return [name.strip() for name in os.environ.get('FDB_IMAP_FOLDERS', 'INBOX').split(',') if name.strip()]
 
 
-def imap_folder(name):  # IMAP wants a folder name with a space in quotes
-    return '"' + name + '"' if ' ' in name else name
+def imap_folder(name):
+    """The folder name in the form IMAP takes (RFC 3501, 5.1.3). Plain ASCII stays as written, "&" becomes "&-", and
+    every other run of letters goes into modified UTF-7, so "Données" becomes "Donn&AOk-es". imaplib sends a name as
+    ASCII and stops at an accent. A name with a space, a quote or a backslash is quoted."""
+    out, run = [], []
+
+    def close_run():
+        if run:
+            out.append('&' + base64.b64encode(''.join(run).encode('utf-16-be')).decode('ascii').rstrip('=').replace('/', ',') + '-')
+            run.clear()
+
+    for letter in name:
+        if ' ' <= letter <= '~':
+            close_run()
+            out.append('&-' if letter == '&' else letter)
+        else:
+            run.append(letter)
+    close_run()
+    wire = ''.join(out)
+    return '"' + wire.replace('\\', '\\\\').replace('"', '\\"') + '"' if re.search(r'[ "\\]', wire) else wire
 
 
-def inbox(state, password=None, connect=imaplib.IMAP4_SSL):
+def inbox(state, password=None, connect=imaplib.IMAP4_SSL, missing=None):
     """Read the brokers' replies straight from your own mailbox, the way a mail app does: this computer to your
     provider, nobody in between. It only looks, it changes nothing there, and it asks only for mail about your requests:
     mail whose subject carries one of your references, bounces, whose copy of your letter carries one, and mail from the
@@ -181,6 +203,8 @@ def inbox(state, password=None, connect=imaplib.IMAP4_SSL):
             for folder in mail_folders():
                 # A folder the server does not have answers NO and is passed over.
                 if box.select(imap_folder(folder), readonly=True)[0] != 'OK':
+                    if missing is not None:  # a typo in FDB_IMAP_FOLDERS would otherwise read nothing without a word
+                        missing.append(folder)
                     continue
                 # One search for everything since the first letter went out, and three header lines of each; the matching is
                 # done here. Two requests to the server however many letters are out, and a message read before is not
