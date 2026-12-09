@@ -53,7 +53,7 @@ def menu():
             if MENU[number - 1][0] == 'persona':  # minutes of browsing: it takes the state only to read and to record
                 return MENU[number - 1][2]()
             with storage.one_at_a_time():
-                state = storage.load()
+                state = roster.keep_current(storage.load())
                 commands.attempt(lambda: MENU[number - 1][2](state), '\n')
                 storage.save(state)
 

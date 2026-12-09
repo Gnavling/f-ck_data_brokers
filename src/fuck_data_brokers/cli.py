@@ -65,6 +65,8 @@ def run_cli(argv=None):
 
 def run_command(args):
     state = storage.load()
+    if args.command not in ('brokers', 'auto'):  # these two bring the list up to date themselves, and say what came new
+        roster.keep_current(state)
     run = {
         'setup': lambda: commands.do_setup(state), 'brokers': lambda: commands.do_import(state), 'chase': lambda: commands.do_chase(state), 'status': lambda: prompts.show(tracker.status(state)), 'more': lambda: commands.do_more(state),
         'add': lambda: print('Added ' + roster.add_broker(state, args.name, args.email, args.website)),
