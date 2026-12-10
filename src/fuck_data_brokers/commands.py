@@ -51,8 +51,9 @@ def do_setup(state):
     print('Enter to continue | Ctrl+Q to quit')
     print('Location details are optional. Leave them blank if they do not apply, or type - to clear a saved value.')
     fields = [('name', 'Your full legal name'), ('email', 'Your email address (brokers reply here)'),
-              ('email2', 'Another email brokers may have (optional; - to clear)'),
+              ('email2', 'Other emails brokers may have, separated by commas (optional; - to clear)'),
               ('reply_only', 'Is your first address new, made only for these requests? Then letters give brokers only the other one (y/n)'),
+              ('alias_domain', 'Your own catch-all domain, to give each broker its own address (optional; - to clear)'),
               ('country', 'Country or territory (optional)'), ('city', 'Town, city, village or other locality (optional)'),
               ('region', ''), ('place', '')]
     index, back = 0, False
@@ -85,14 +86,14 @@ def do_setup(state):
                 continue
             old[field] = answer.strip().lower() in ('y', 'yes')
         else:
-            old[field] = '' if field in ('city', 'region', 'country', 'email2') and answer == '-' else answer
+            old[field] = '' if field in ('city', 'region', 'country', 'email2', 'alias_domain') and answer == '-' else answer
         index += 1
         if index < len(fields):
             continue
         index = 0
         try:
             person.set_profile(state, old['name'], old['email'], old['city'], old['region'], old['country'], old['place'], '' if old['email2'].strip() == '-' else old['email2'],
-                               old.get('reply_only') is True)
+                               old.get('reply_only') is True, old.get('alias_domain', ''))
             break
         except errors.Oops as problem:
             print('\n' + str(problem) + ' Try again; press Enter to keep an answer.\n')
