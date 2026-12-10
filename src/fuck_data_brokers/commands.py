@@ -329,7 +329,9 @@ def do_update(state=None):
     asked = urllib.request.Request(PYPI, headers={'User-Agent': 'fuck_data_brokers/' + VERSION + ' (checks for a newer version)', 'Accept': 'application/json'})
     try:
         with urllib.request.urlopen(asked, timeout=15) as answer:  # nosec B310
-            latest = str(json.load(answer)['info']['version'])
+            latest = str(json.loads(answer.read(32 * 1024 * 1024))['info']['version'])
+            if not re.fullmatch(r'[0-9A-Za-z.+!-]{1,60}', latest):
+                raise ValueError('its answer was not a version number')
     except (OSError, ValueError, KeyError, TypeError) as problem:
         raise errors.Oops('Could not ask PyPI for the newest version (' + str(problem) + '). Nothing was changed.')
     if not newer(VERSION, latest):

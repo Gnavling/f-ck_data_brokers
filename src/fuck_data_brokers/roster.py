@@ -93,7 +93,7 @@ def forget(state, gone):
 
 
 def add_broker(state, name, email, website=''):
-    name, email = ' '.join(str(name).split()), addresses.clean_email(email)
+    name, email = ' '.join(addresses.printable(name).split())[:200], addresses.clean_email(email)
     if not name or not email:
         raise errors.Oops('A broker needs a name and a privacy email address.')
     key = 'me-' + secrets.token_hex(4)
