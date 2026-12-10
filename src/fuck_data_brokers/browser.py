@@ -130,7 +130,10 @@ def launch(command, flags):
                 os.dup2(high[1], 4)
                 for end in high:
                     os.close(end)
-            process = subprocess.Popen(command + ['--remote-debugging-pipe'] + flags, preexec_fn=as_three_and_four, pass_fds=(3, 4), start_new_session=True, **quiet)
+            # Nothing else of ours goes along: Python opens every file closed to the programs it starts. Naming 3 and 4
+            # as files to keep would have Python prepare whatever this process holds under those numbers, which on a
+            # Mac can be something a started program never receives, and the start then fails.
+            process = subprocess.Popen(command + ['--remote-debugging-pipe'] + flags, preexec_fn=as_three_and_four, close_fds=False, start_new_session=True, **quiet)
     except BaseException:
         os.close(out)
         os.close(back)
