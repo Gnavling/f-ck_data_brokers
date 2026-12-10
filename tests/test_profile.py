@@ -161,3 +161,16 @@ class ProfileTests(FdbCase):
         storage.save(self.state)
         result = mcp_server.mcp_reply({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call', 'params': {'name': 'fdb_setup', 'arguments': {'name': 'Avery Exampleton', 'email': 'avery@example.com', 'place': 'california'}}})['result']
         self.assertIn('privacy.ca.gov/drop', result['content'][0]['text'])
+
+    def test_setup_says_where_letters_go_from_with_your_own_domain_and_several_addresses(self):
+        answers = iter(['Avery Exampleton', 'avery@example.com', 'a@example.org, b@example.net', 'n', 'optout.example.net', '', '', '', '6'])
+        with mock.patch('builtins.input', lambda prompt='': next(answers)), contextlib.redirect_stdout(io.StringIO()) as shown:
+            commands.do_setup(self.state)
+        self.assertIn('Each broker is written from an address of its own at optout.example.net', shown.getvalue())
+        self.assertIn('Letters give brokers avery@example.com, a@example.org, b@example.net to find you by.', shown.getvalue())
+        self.assertNotIn('both email addresses', shown.getvalue())
+        answers = iter(['', '', '', '', '-', '', '', '', ''])
+        with mock.patch('builtins.input', lambda prompt='': next(answers)), contextlib.redirect_stdout(io.StringIO()) as shown:
+            commands.do_setup(self.state)
+        self.assertNotIn('alias_domain', self.state['profile'])
+        self.assertIn('Letters will list all 3 email addresses', shown.getvalue())
