@@ -63,6 +63,31 @@ class ReplyOnlyTests(FdbCase):
         self.assertNotIn('email2', enter)
         self.assertNotIn(NEW, json.dumps(enter))
 
+    def test_with_a_catch_all_domain_too_the_new_mailbox_is_never_given_and_each_address_stands_alone(self):
+        other = 'avery.old@example.net'
+        person.set_profile(self.state, 'Avery Exampleton', NEW, 'Sampleville', 'CA', 'USA', 'california', KNOWN + ', ' + other, True, 'optout.example.net')
+        roster.import_registry(self.state, REGISTRY)
+        letter = tracker.prepare(self.state, 1)[0]
+        alias = person.for_broker(self.state['profile'], self.state['brokers'][letter['broker']])['email']
+        self.assertNotIn(NEW, letter['body'], 'the mailbox made for these requests is never handed to a broker')
+        self.assertEqual(self.details_block(letter['body']).count('@'), 2)
+        self.assertIn('Email address: ' + KNOWN, letter['body'])
+        self.assertIn('Other email address: ' + other, letter['body'])
+        self.assertIn('I am writing from ' + alias, letter['body'])
+        send = Path(pages.write_send_page(self.state)).read_text(encoding='utf-8')
+        self.assertIn('<b>From:</b> ' + alias, send, 'a mail link cannot choose the From address, so the card names it')
+        self.state['brokers']['form-only'] = {'name': 'Form Only Broker Inc', 'email': '', 'website': 'https://formonly.example.com', 'rights_url': 'https://formonly.example.com/privacy'}
+        tracker.prepare_forms(self.state, 10, 'form only')
+        page = Path(pages.write_forms_page(self.state)).read_text(encoding='utf-8')
+        self.assertIn('data-copy="' + KNOWN + '">Copy email', page)
+        self.assertIn('data-copy="' + other + '">Copy other email', page)
+        self.assertNotIn('optout.example.net', page, 'no broker can find you by a per-broker address')
+        self.assertNotIn(NEW, page)
+        storage.save(self.state)
+        call = lambda tool, **args: json.loads(mcp_server.mcp_reply({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call', 'params': {'name': tool, 'arguments': args}})['result']['content'][0]['text'])
+        enter = call('fdb_forms', match='form only')['forms'][0]['enter']
+        self.assertEqual((enter['email'], enter['email2']), (KNOWN, other), 'one address per value')
+
     def test_switching_it_on_rewrites_only_letters_not_sent_yet(self):
         person.set_profile(self.state, 'Avery Exampleton', NEW, 'Sampleville', 'CA', 'USA', 'california', KNOWN)
         roster.import_registry(self.state, REGISTRY)

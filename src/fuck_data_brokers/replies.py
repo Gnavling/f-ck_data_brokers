@@ -327,7 +327,7 @@ def read_reply(state, ref, text):
     elif kind in ('use_form', 'bounced') and addresses.form_url(broker):
         # You are right here, so filling their form beats arguing about it by email: the form they named, not just their home page.
         request.update(state='form', via='form', body=templates.form_text(profile, request['law'], ref))
-        link = formcheck.form_link(text, broker, profile, ref) if kind == 'use_form' else ''
+        link = formcheck.form_link(text, broker, person.for_broker(profile, broker), ref) if kind == 'use_form' else ''  # a link carrying your per-broker address is yours alone too
         if link:
             request['form_url'] = link
         result['form'] = formcheck.request_form(state, request)
