@@ -209,6 +209,8 @@ def do_send(state, limit=20):
     password = None if os.environ.get('FDB_SMTP_PASS') or not outbound.smtp_host(state['profile']) else prompts.read_prompt('App password for ' + state['profile']['email'] + ' (not saved): ', secret=True)
     done = tracker.send_all(state, limit, password)
     print(('Sent: ' + ', '.join(done) + '\nThe clock is running. They hate that.') if done else 'Nothing is waiting to be sent.')
+    if tracker.held(state):
+        print('\nNot sent: ' + ', '.join(sorted(set(tracker.held(state).values()))) + '. ' + tracker.HELD + '\n  ' + pages.write_send_page(state))
 
 
 def send_menu(state):
