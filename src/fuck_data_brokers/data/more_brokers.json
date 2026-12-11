@@ -1772,6 +1772,78 @@
     "eu"
    ],
    "checked": "2026-12-08"
+  },
+  {
+   "name": "Adresskontor GmbH",
+   "email": "office@adresskontor.de",
+   "website": "https://www.firmenliste.net",
+   "evidence": "https://www.firmenliste.net/datenschutz.php",
+   "only": [
+    "eu"
+   ],
+   "business": true,
+   "checked": "2026-12-11"
+  },
+  {
+   "name": "AmazingHiring, Inc.",
+   "email": "dpo@amazinghiring.com",
+   "website": "https://amazinghiring.com",
+   "evidence": "https://amazinghiring.com/privacy-policy",
+   "business": true,
+   "checked": "2026-12-11"
+  },
+  {
+   "name": "B2B-Datenbank.de",
+   "email": "datenschutz@b2b-datenbank.de",
+   "website": "https://www.b2b-datenbank.de",
+   "evidence": "https://www.b2b-datenbank.de/",
+   "only": [
+    "eu"
+   ],
+   "business": true,
+   "checked": "2026-12-11"
+  },
+  {
+   "name": "emetriq GmbH",
+   "email": "datenschutz@emetriq.com",
+   "website": "https://www.emetriq.com",
+   "rights_url": "https://www.emetriq.com/opt-out/",
+   "evidence": "https://www.emetriq.com/datenschutz",
+   "checked": "2026-12-11"
+  },
+  {
+   "name": "N.F.O Software Development Ltd. (me.app)",
+   "email": "help@me.app",
+   "website": "https://me.app",
+   "rights_url": "https://me.app/opt-out/",
+   "evidence": "https://me.app/privacy-policy/",
+   "checked": "2026-12-11"
+  },
+  {
+   "name": "Vainu.io Software Oy",
+   "email": "privacy@vainu.io",
+   "website": "https://www.vainu.com",
+   "evidence": "https://vainu.com/legal-stuff/database-privacy-statement",
+   "only": [
+    "eu"
+   ],
+   "business": true,
+   "checked": "2026-12-11"
+  },
+  {
+   "name": "Virtual Minds GmbH (The Adex)",
+   "email": "data.privacy@virtualminds.com",
+   "website": "https://virtualminds.com",
+   "rights_url": "https://virtualminds.com/right-to-information/",
+   "evidence": "https://virtualminds.com/platform-privacy-policy/",
+   "checked": "2026-12-11"
+  },
+  {
+   "name": "zeotap GmbH",
+   "website": "https://zeotap.com",
+   "rights_url": "https://privacy.zeotap.com/optout/authentication",
+   "evidence": "https://zeotap.com/privacy-policy/",
+   "checked": "2026-12-11"
   }
  ],
  "looked_at": {
@@ -2494,7 +2566,12 @@
   "Marketscan": "Read 2026-11-29. The pages read did not show named people being supplied to customers.",
   "Findmypast": "Tried 2026-11-29. Its pages would not open for a program, so its route could not be checked.",
   "Reactiv": "Tried 2026-11-29. Its pages would not open for a program, so its route could not be checked.",
-  "New Generation Data": "Tried 2026-11-29. Its pages would not open for a program, so its route could not be checked."
+  "New Generation Data": "Tried 2026-11-29. Its pages would not open for a program, so its route could not be checked.",
+  "Sales.Rocks BV": "Read 2026-12-11. Stopped operating on 1 January 2026, as its own website says.",
+  "Trulioo Information Services Inc.": "Read 2026-12-11. Identity verification for a customer's own sign-ups; its policy says it does not sell or share personal information.",
+  "meinestadt.de GmbH": "Read 2026-12-11. A city portal and job board that passes on applications only when the person applies.",
+  "optilyz GmbH": "Read 2026-12-11. Direct-mail software that sends a customer's own mailings from the customer's own data.",
+  "Visable GmbH": "Read 2026-12-11. A B2B marketplace (wer liefert was) where companies list themselves; its policy describes no sale or sharing of personal data."
  },
  "dead": {
   "americantresurytaxsolutions@gmail.com": "Checked 2026-11-29. Gmail answers 550 5.1.1: the account does not exist. Texas lists it for American Treasury Tax Solutions; see \"found\".",

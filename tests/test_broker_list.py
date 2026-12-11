@@ -118,7 +118,7 @@ class BrokerListTests(FdbCase):
             self.assertIn(entry.get('business', True), (True,), entry['name'] + ': "business" is true or absent')
         found = registry.read_more()
         self.assertEqual(len(found), len(shipped))
-        local = {key for key, broker in found.items() if broker.get('only') == ['eu'] and broker['email']}
+        local = {key for key, broker in found.items() if broker.get('only') == ['eu'] and broker['email'] and not broker.get('business')}  # work-contact sellers wait for "business on"
         self.assertTrue(local)
         self.person('california')
         roster.take(self.state, found)
