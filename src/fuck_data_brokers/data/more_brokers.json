@@ -1788,27 +1788,19 @@
    "name": "AmazingHiring, Inc.",
    "email": "dpo@amazinghiring.com",
    "website": "https://amazinghiring.com",
+   "rights_url": "https://amazinghiring.com/gdpr-form",
    "evidence": "https://amazinghiring.com/privacy-policy",
-   "business": true,
    "checked": "2026-12-11"
   },
   {
    "name": "B2B-Datenbank.de",
-   "email": "datenschutz@b2b-datenbank.de",
+   "email": "connect@b2b-datenbank.de",
    "website": "https://www.b2b-datenbank.de",
    "evidence": "https://www.b2b-datenbank.de/",
    "only": [
     "eu"
    ],
    "business": true,
-   "checked": "2026-12-11"
-  },
-  {
-   "name": "emetriq GmbH",
-   "email": "datenschutz@emetriq.com",
-   "website": "https://www.emetriq.com",
-   "rights_url": "https://www.emetriq.com/opt-out/",
-   "evidence": "https://www.emetriq.com/datenschutz",
    "checked": "2026-12-11"
   },
   {
@@ -1831,15 +1823,8 @@
    "checked": "2026-12-11"
   },
   {
-   "name": "Virtual Minds GmbH (The Adex)",
-   "email": "data.privacy@virtualminds.com",
-   "website": "https://virtualminds.com",
-   "rights_url": "https://virtualminds.com/right-to-information/",
-   "evidence": "https://virtualminds.com/platform-privacy-policy/",
-   "checked": "2026-12-11"
-  },
-  {
    "name": "zeotap GmbH",
+   "email": "privacy@zeotap.com",
    "website": "https://zeotap.com",
    "rights_url": "https://privacy.zeotap.com/optout/authentication",
    "evidence": "https://zeotap.com/privacy-policy/",
@@ -2571,7 +2556,9 @@
   "Trulioo Information Services Inc.": "Read 2026-12-11. Identity verification for a customer's own sign-ups; its policy says it does not sell or share personal information.",
   "meinestadt.de GmbH": "Read 2026-12-11. A city portal and job board that passes on applications only when the person applies.",
   "optilyz GmbH": "Read 2026-12-11. Direct-mail software that sends a customer's own mailings from the customer's own data.",
-  "Visable GmbH": "Read 2026-12-11. A B2B marketplace (wer liefert was) where companies list themselves; its policy describes no sale or sharing of personal data."
+  "Visable GmbH": "Read 2026-12-11. A B2B marketplace (wer liefert was) where companies list themselves; its policy describes no sale or sharing of personal data.",
+  "emetriq GmbH": "Read 2026-12-11. Builds advertising segments from cookie and device IDs; its own policy says it collects no names, addresses or dates of birth, so no letter naming a person can match what it holds.",
+  "Virtual Minds GmbH (The Adex)": "Read 2026-12-11. Holds cookie and mobile advertising IDs, and IDs made from pseudonymized email addresses that it says it cannot trace back to the address; its request page asks for your browser cookie IDs, so no letter naming a person can match what it holds."
  },
  "dead": {
   "americantresurytaxsolutions@gmail.com": "Checked 2026-11-29. Gmail answers 550 5.1.1: the account does not exist. Texas lists it for American Treasury Tax Solutions; see \"found\".",
