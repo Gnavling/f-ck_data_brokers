@@ -1829,6 +1829,18 @@
    "rights_url": "https://privacy.zeotap.com/optout/authentication",
    "evidence": "https://zeotap.com/privacy-policy/",
    "checked": "2026-12-11"
+  },
+  {
+   "name": "Fabian Wolf – Data Services",
+   "email": "datenschutz@adressbar.de",
+   "website": "https://adressbar.de",
+   "rights_url": "https://adressbar.de/datenschutz-anfrage/",
+   "evidence": "https://adressbar.de/datenschutz-anfrage/",
+   "only": [
+    "eu"
+   ],
+   "business": true,
+   "checked": "2026-12-11"
   }
  ],
  "looked_at": {
@@ -2908,11 +2920,6 @@
    "name": "Electric Marketing Ltd",
    "checked": "2026-12-02",
    "why": "Read 2026-12-02. Its own site says it closed its data operation in September 2026."
-  },
-  "more-fabian-wolf-data-services": {
-   "name": "Fabian Wolf – Data Services",
-   "checked": "2026-12-02",
-   "why": "Read 2026-12-02. Its own site says it does not collect or trade data about private people."
   },
   "more-empresaqui-tecnologia-da-informacao-ltda": {
    "name": "Empresaqui Tecnologia da Informacao Ltda.",
