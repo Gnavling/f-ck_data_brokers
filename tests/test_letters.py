@@ -191,6 +191,7 @@ class LetterTests(FdbCase):
         self.assertNotRegex(request['body'].lower(), r'attach|enclos|copy of my|identity document', 'the letter offers no identity document')
         self.assertNotIn('General Data Protection Regulation', request['body'])
         self.assertNotIn('California', request['body'], 'a New Jersey letter quotes New Jersey law')
+        self.assertNotIn('sharing my', request['body'], 'the opt-out in 56:8-166.10(a)(5) is sale, targeted advertising and profiling; "sharing" is California\'s word')
         self.assertEqual(laws.DEADLINE_DAYS['njdpa'], 45, '56:8-166.7(a): 45 days, which the company may extend by 45 more')
         replies.read_reply(self.state, request['ref'], 'Your request has been denied.')
         tracker.mark_sent(self.state, [request['ref']])  # the answer went out; they refused again
