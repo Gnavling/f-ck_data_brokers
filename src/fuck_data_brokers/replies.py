@@ -44,9 +44,10 @@ REPLY_RULES = [
                   # "We do not hold any of your data", and "the information mentioned in your message cannot be found in our database".
                   # What cannot be found is what you gave them, and the sentence ends there: "information about your request cannot be
                   # found" is about the letter, and "... in our database, so we cannot verify you" goes on to say something else.
-                  r'|\b(?:do|does) not (?:have|hold|store) any of your (?:personal )?(?:data|information|records?)(?: (?:in|on|within) our (?:systems?|records|databases?|files))?(?= *(?:[.!?;]|$))'
-                  r'|\b(?<!request )(?<!ticket )(?<!case )(?:information|data|details|identifiers?|name|e-?mail address(?:es)?)(?: (?:that )?(?:you (?:have )?(?:provided|gave|given|sent|supplied|mentioned)|(?:(?:mentioned|provided|given|contained|included|listed) )?in your (?:message|e-?mail|letter|request)))?'
-                  r' (?:cannot|can ?not|can[\'’]?t|could not|couldn[\'’]?t) be (?:found|located) (?:in|on|within) our (?:systems?|records|databases?|files)(?= *(?:[.!?;]|$))'
+                  r'|\bwe do not (?:have|hold|store) any of your (?:personal )?(?:data|information|records?)(?: (?:in|on|within) our (?:systems?|records|databases?|files))?(?= *(?:[.!;]|$))'
+                  r'|\b(?:your e-?mail address(?:es)?|the (?:information|data|details|identifiers?) (?:that )?'
+                  r'(?:you (?:have )?(?:provided|gave|given|sent|supplied|mentioned)|(?:mentioned|provided|given|contained|included|listed) in your (?:message|e-?mail|letter|request)))'
+                  r' (?:can ?not|can[\'’]?t|could not|couldn[\'’]?t) be (?:found|located) (?:in|on|within) our (?:systems?|records|databases?|files)(?= *(?:[.!;]|$))'
                   r'|\b(?:do|does) not (?:have|hold|store) any (?:personal )?data(?: records?)? in this (?:regard|respect)\b(?![^.!?]*\byet\b)'
                   r'|\b(?:do|does) not (?:have|hold) (?:a|any) record of (?:the |this )?(?:consumer|individual|person|data subject)\b(?![\'’]|\s+requests?\b)'
                   r'|\b(?:we|i|our [\w-]+) did not identify any (?:personal )?(?:data|information|records?)\b(?!\s+yet\b)'
@@ -162,6 +163,12 @@ DENIED = (r'\b(?:have|has|had|was|were|is|are) not (?:yet )?(?:been )?(?:deleted
           r'|\bnothing (?:was|has been|will be) (?:deleted|removed|erased|suppressed)\b')
 # "We cannot confirm whether we hold information under another email": a search they say may have missed you closes nothing.
 HEDGED = r'\b(?:cannot|can ?not|can[\'’]?t|could ?n[o\'’]?t|unable to|not able to)\b (?:confirm|say|tell|determine|rule out|guarantee)\b (?:whether|if)\b'
+# An empty result from one system is provisional if a search continues anywhere in the reply.
+SEARCH_CONTINUES = (r'\b(?:we(?: are|[\'’]re)|our team is) (?:still )?(?:checking|searching|investigating|reviewing)\b'
+                    # An offer such as "send us more details and we will check further" is conditional.
+                    r'|(?:^|(?<=[.!?;] ))we(?: will|[\'’]ll| continue to) (?:also |continue to )?(?:check|search|investigate|review)\b'
+                    r'|\b(?:search|investigation|review) (?:continues|is (?:still )?(?:ongoing|in progress|underway))\b'
+                    r'|\b(?:request|case) (?:remains|is still) open\b')
 # "We have no record of receiving your request" is about the letter, not the person; "if no records are found, there is
 # nothing to delete" says what would happen. Neither says they hold nothing on you.
 NO_RECORD_OF_US = r'\bno (?:records?|trace) of (?:(?:your|the|a|an|any|this|our) )?(?:receiv|request|e-?mail|letter|message|correspondence|previous|prior|earlier)\w*\b[^.!?;]*|\bif\b[^,.!?;]*'
@@ -193,7 +200,7 @@ SET_ASIDE = {'done': NOT_SAID + '|' + NOT_YET + '|' + NOTHING_FOUND + '|' + PROM
 SET_ASIDE['suppressed'] = SET_ASIDE['done'] + r'|\bwhether\b[^.!?;]*'
 # What rules a reading out wherever it is said in the reply. Both close a request, and a wrong close costs far more than a
 # reply left for you to read, so either one gives way to a denial or a hedge anywhere in it.
-NOT_IF = {'done': DENIED + '|' + HEDGED, 'no_record': HEDGED,
+NOT_IF = {'done': DENIED + '|' + HEDGED, 'no_record': HEDGED + '|' + SEARCH_CONTINUES,
           'suppressed': DENIED + '|' + HEDGED + r'|' + STILL_OPEN_WORDS
                         + r'|\b(?:unsuccessful|failed|not (?:yet )?(?:been )?(?:blocked|opted out|successful))\b'
                         + r'|' + SUPPRESSION + r'(?: of [^.!?;]{0,120}?)? *(?:\?|(?:only )?(?:if|once|when|after|unless)\b)'}

@@ -552,6 +552,18 @@ class ReplyTests(FdbCase):
         self.assertEqual(replies.classify('Your email address cannot be found in our database. Please provide your full name and phone number.'), 'wants_details')
         self.assertEqual(replies.classify('We cannot confirm whether other records exist. The information you provided cannot be found in our database.'), 'unclear')
 
+    def test_generic_or_provisional_search_results_leave_the_request_open(self):
+        for text in ('Information cannot be found in our database.',
+                     'Your name cannot be found in our database. We are checking other records.',
+                     'The request details you provided cannot be found in our systems.',
+                     'Your email address cannot be found in our database. We are checking other records.',
+                     'Our search is ongoing. The details you provided cannot be found in our records.',
+                     'The information mentioned in your message cannot be found in our database. We will check our archives.',
+                     'We do not hold any of your data. We are still searching other systems.'):
+            self.assertNotEqual(replies.classify(text), 'no_record', text)
+        self.assertEqual(replies.classify('Your email address cannot be found in our database. Your request remains open.'), 'received')
+        self.assertEqual(replies.classify('We are checking other records. Please provide additional information.'), 'wants_details')
+
     def test_have_not_found_says_nothing_is_held_unless_the_search_goes_on(self):
         # Issue 137: "have not found" is read as "did not find" was, but only when what was looked for follows the verb
         # and the sentence does not say the search continues. Read last, so a receipt, a demand or a hedge still wins.
