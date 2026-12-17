@@ -40,7 +40,13 @@ REPLY_RULES = [
                   # "... any personal data relating to you (in its database)", or "matching the identifiers you provided (email
                   # address)", and the sentence ends: not "for longer than needed", "other than ..." or "in our marketing database".
                   r'|\b(?:do|does) not (?:have|hold|store) any (?:personal )?(?:data|information|records?) (?:matching|associated with|relating to|concerning|about) (?:you|the (?:identifiers|details|information|name|e-?mail address(?:es)?) you (?:provided|gave|sent|supplied))'
-                  r'(?: (?:in|on|within) (?:our|its|their) (?:systems?|records|databases?|files))?(?: \([^().!?]{1,40}\))?(?= *(?:[.!?;]|$))'
+                  r'(?: (?:in|on|within) (?:our|its|their) (?:systems?|records|databases?|files)| under (?:these|those|the (?:provided|given)) (?:identifiers|details))?(?: \([^().!?]{1,40}\))?(?= *(?:[.!?;]|$))'
+                  # "We do not hold any of your data", and "the information mentioned in your message cannot be found in our database".
+                  # What cannot be found is what you gave them, and the sentence ends there: "information about your request cannot be
+                  # found" is about the letter, and "... in our database, so we cannot verify you" goes on to say something else.
+                  r'|\b(?:do|does) not (?:have|hold|store) any of your (?:personal )?(?:data|information|records?)(?: (?:in|on|within) our (?:systems?|records|databases?|files))?(?= *(?:[.!?;]|$))'
+                  r'|\b(?<!request )(?<!ticket )(?<!case )(?:information|data|details|identifiers?|name|e-?mail address(?:es)?)(?: (?:that )?(?:you (?:have )?(?:provided|gave|given|sent|supplied|mentioned)|(?:(?:mentioned|provided|given|contained|included|listed) )?in your (?:message|e-?mail|letter|request)))?'
+                  r' (?:cannot|can ?not|can[\'’]?t|could not|couldn[\'’]?t) be (?:found|located) (?:in|on|within) our (?:systems?|records|databases?|files)(?= *(?:[.!?;]|$))'
                   r'|\b(?:do|does) not (?:have|hold|store) any (?:personal )?data(?: records?)? in this (?:regard|respect)\b(?![^.!?]*\byet\b)'
                   r'|\b(?:do|does) not (?:have|hold) (?:a|any) record of (?:the |this )?(?:consumer|individual|person|data subject)\b(?![\'’]|\s+requests?\b)'
                   r'|\b(?:we|i|our [\w-]+) did not identify any (?:personal )?(?:data|information|records?)\b(?!\s+yet\b)'

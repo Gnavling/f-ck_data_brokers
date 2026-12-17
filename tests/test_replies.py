@@ -530,6 +530,28 @@ class ReplyTests(FdbCase):
         }.items():
             self.assertEqual(replies.classify(text), kind, text)
 
+    def test_what_you_gave_them_is_not_in_their_database(self):
+        # Five brokers sent the first one word for word, and each was read as a receipt and left open.
+        for text in ('Dear Sender, Thank you for your email. We would like to inform you that the information mentioned in your message cannot be found in our database. '
+                     'There is no need to provide such information when submitting a request, unless we specifically ask you to do so.',
+                     'Thank you for your request. The details you provided could not be found in our systems.',
+                     'We have received your request. Your email address can\'t be located in our records.',
+                     'Thank you for your request. Based on this search, we do not hold any personal data relating to you under these identifiers. It will be deleted afterwards.',
+                     'Your request has been honored. We have checked our systems and we do not hold any of your data. Additionally, we have added your IDs to an exclusion list.'):
+            self.assertEqual(replies.classify(text), 'no_record', text)
+        # About the letter, a condition, part of what they hold, or a sentence that goes on: none of these says nothing is held.
+        for text in ('We have received your email. Information about your request cannot be found in our database.',
+                     'Thank you for your email. Your request details cannot be found in our systems.',
+                     'We have received your request. If your email address cannot be found in our database, we will let you know.',
+                     'We have received your request. Your email address cannot be found in our database yet.',
+                     'We have received your request. Your name cannot be found in our database of newsletter readers, and we are checking the others.',
+                     'We have received your request. We do not hold any of your data beyond the retention period.',
+                     'We have received your request. We do not hold any of your data in our marketing database.',
+                     'We have received your request. We do not hold any personal data relating to you under these terms.'):
+            self.assertEqual(replies.classify(text), 'received', text)
+        self.assertEqual(replies.classify('Your email address cannot be found in our database. Please provide your full name and phone number.'), 'wants_details')
+        self.assertEqual(replies.classify('We cannot confirm whether other records exist. The information you provided cannot be found in our database.'), 'unclear')
+
     def test_have_not_found_says_nothing_is_held_unless_the_search_goes_on(self):
         # Issue 137: "have not found" is read as "did not find" was, but only when what was looked for follows the verb
         # and the sentence does not say the search continues. Read last, so a receipt, a demand or a hedge still wins.
