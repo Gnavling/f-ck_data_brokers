@@ -601,6 +601,11 @@ class ReplyTests(FdbCase):
         # A check that waits for nothing from you, that comes after a sentence asking for nothing to check, or that is not the
         # next sentence, is a search going on. An offer does not hide a hedge or another search said elsewhere in the reply.
         for text in ('The information mentioned in your message cannot be found in our database. We will check our archives.',
+                     'We hold no records about you. If you wish, send us the link, but your request remains open. We will check it.',
+                     'We hold no records about you. If you wish, send us the link while we are still searching our records. We will check it.',
+                     'We hold no records about you. If you wish, send us the link. We will review the remaining systems.',
+                     'We hold no records about you. If you wish, send us the link. We will then check our archives.',
+                     'We hold no records about you. Please provide your advertising identifier. We will check our systems.',
                      'The information you provided cannot be found in our database. If you have questions, reply to this email. We will review the remaining systems.',
                      'We do not hold any of your data. If you sent this request before, thank you. We will check our backups.',
                      'We do not hold any of your data. If you want, send us your phone number. Thank you. We will check our call records.',

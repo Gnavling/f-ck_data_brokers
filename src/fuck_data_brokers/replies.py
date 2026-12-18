@@ -175,7 +175,7 @@ HEDGED = r'\b(?:cannot|can ?not|can[\'’]?t|could ?n[o\'’]?t|unable to|not ab
 # An empty result from one system is provisional if a search continues anywhere in the reply.
 SEARCH_CONTINUES = (r'\b(?:we(?: are|[\'’]re)|our team is) (?:still )?(?:checking|searching|investigating|reviewing)\b'
                     # An offer such as "send us more details and we will check further" is conditional.
-                    r'|(?:^|(?<=[.!?;] ))we(?: will|[\'’]ll| continue to) (?:also |continue to )?(?:check|search|investigate|review)\b'
+                    r'|(?:^|(?<=[.!?;] ))we(?: will|[\'’]ll| continue to) (?:also |then |continue to )?(?:check|search|investigate|review)\b'
                     r'|\b(?:search|investigation|review) (?:continues|is (?:still )?(?:ongoing|in progress|underway))\b'
                     r'|\b(?:request|case) (?:remains|is still) open\b')
 # "If you received an SMS on an Italian number, reply with that number. We will check which campaign it belongs to": a check
@@ -185,11 +185,14 @@ SEARCH_CONTINUES = (r'\b(?:we(?: are|[\'’]re)|our team is) (?:still )?(?:check
 # still going on, and so is "the details cannot be found. We will check our archives".
 # The thing to send must be what is sent: "send us your phone number", "reply to this email with that number". "Reply using
 # the link below" and "reply for more information" ask for nothing to check.
-OFFER_TO_CHECK = (r'(?:\bif you\b|(?:^|(?<=[.!?;] ))please\b)[^.!?;]{0,200}?\b(?:send|reply|respond|share|provide|forward|give)'
-                  r'(?: (?:us|it|them|back))*(?: to (?:this|our|the) (?:e-?mail|address|message|team|mailbox))?(?: with)? '
+# Keep the condition itself when setting the offer aside: it can say the case is still open. A direct demand,
+# or a check of other records that does not refer back to what the person might send, still counts.
+OFFER_TO_CHECK = (r'((?:^|(?<=[.!?;] ))if you\b[^.!?;]{0,200}?\b(?:send|reply|respond|share|provide|forward|give)'
+                  r'(?: (?:us|it|them|back)){0,2}(?: to (?:this|our|the) (?:e-?mail|address|message|team|mailbox))?(?: with)? '
                   r'(?:your|the|that|this|those|these|its|their|any|a|an)(?: [\w\'’-]+){0,3}? '
                   r'(?:(?:phone |mobile |telephone )?numbers?|identifiers?|ids?|handles?|details|information|screenshots?|urls?|links?|copy|(?:e-?mail|postal|street|home|mailing) address(?:es)?)\b'
-                  r'[^.!?;]{0,200}[.!?;] *we(?: will|[\'’]ll) (?:also |then )?(?:check|search|investigate|review)\b')
+                  r'[^.!?;]{0,200}[.!?;] *)we(?: will|[\'’]ll) (?:also |then )?(?:check|search|investigate|review) '
+                  r'(?:(?:it|this|that|them|these|those)(?= *[.!?;]|$)|which campaign it belongs to\b|our systems(?= *[.!?;]|$))')
 # "We have no record of receiving your request" is about the letter, not the person; "if no records are found, there is
 # nothing to delete" says what would happen. Neither says they hold nothing on you.
 NO_RECORD_OF_US = r'\bno (?:records?|trace) of (?:(?:your|the|a|an|any|this|our) )?(?:receiv|request|e-?mail|letter|message|correspondence|previous|prior|earlier)\w*\b[^.!?;]*|\bif\b[^,.!?;]*'
@@ -310,12 +313,10 @@ def classify(text, learned=(), automatic=False):
     flat = re.sub(NOT_ASKED, ' ', re.sub(NOT_NEEDED, ' ', ' '.join(str(text).lower().split())))
     said = {}
 
-    def offer_only(kind):  # "nothing held" was ruled out only by an offer to check what you may send (OFFER_TO_CHECK)
-        return kind == 'no_record' and not re.search(HEDGED, flat) and not re.search(SEARCH_CONTINUES, re.sub(OFFER_TO_CHECK, ' ', flat))
-
     def words_for(kind):  # the reply as a rule for this meaning reads it, or None where something in it rules the meaning out
         if kind not in said:
-            said[kind] = None if kind in NOT_IF and re.search(NOT_IF[kind], flat) and not offer_only(kind) else set_aside(kind, flat) if kind in SET_ASIDE else flat
+            checked = re.sub(OFFER_TO_CHECK, r'\1', flat) if kind == 'no_record' and 'if you' in flat else flat
+            said[kind] = None if kind in NOT_IF and re.search(NOT_IF[kind], checked) else set_aside(kind, flat) if kind in SET_ASIDE else flat
         return said[kind]
     def built_in():
         for kind, pattern in REPLY_RULES:
